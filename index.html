@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KPU SmartFarm - ระบบจัดการฟาร์มกุ้งก้ามกราม & POS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --accent: #f97316;
+      --accent-dark: #ea580c;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 85px;
+      line-height: 1.5;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      opacity: 0.9;
+      font-weight: 300;
+    }
+
+    .badge-live {
+      background: rgba(255,255,255,0.2);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    /* Container */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Grid */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-header {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--primary-dark);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-box {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--primary);
+    }
+
+    .kpi-box.accent { border-left-color: var(--accent); }
+    .kpi-box.success { border-left-color: var(--success); }
+    .kpi-box.danger { border-left-color: var(--danger); }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 14px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      transition: width 0.4s ease;
+    }
+
+    /* Forms & Buttons */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-dark); }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    /* POS Product Cards */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .product-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .prod-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+      background: #fff;
+    }
+
+    .prod-card.selected {
+      border-color: var(--accent);
+      background: #fff7ed;
+    }
+
+    .prod-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .prod-price {
+      color: var(--accent-dark);
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-top: 2px;
+    }
+
+    .quick-weights {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+
+    .weight-chip {
+      padding: 6px 12px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .weight-chip:hover, .weight-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Checklist */
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .check-item:last-child { border-bottom: none; }
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+    }
+    .check-item.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    /* Table */
+    .table-responsive {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 60;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+      flex: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-icon {
+      font-size: 1.25rem;
+    }
+
+    /* Modal Receipt */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .receipt-box {
+      background: #fff;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .receipt-paper {
+      border: 1px dashed #94a3b8;
+      padding: 16px;
+      border-radius: 8px;
+      background: #fafafa;
+      font-size: 0.88rem;
+    }
+
+    .receipt-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .text-success { color: var(--success); }
+    .text-danger { color: var(--danger); }
+    .text-right { text-align: right; }
+    .font-bold { font-weight: 700; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div>
+      <div class="brand-title">🦐 KPU SmartFarm</div>
+      <div class="brand-sub">ฟาร์มกุ้งก้ามกราม บ้านคำพอุง อ.โพธิ์ชัย</div>
+    </div>
+    <div class="badge-live" id="headerStockBadge">คงเหลือ 4.50 กก.</div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-section active">
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">เงินลงทุนรวม (ทุน+ดำเนินการ)</div>
+          <div class="kpi-val" id="kpiTotalCost">฿2,400</div>
+          <div class="kpi-sub" id="kpiCostSplit">ทุน 1,450 | หมุนเวียน 950</div>
+        </div>
+        <div class="kpi-box accent">
+          <div class="kpi-label">ยอดขายสะสม</div>
+          <div class="kpi-val" id="kpiTotalSales">฿0</div>
+          <div class="kpi-sub" id="kpiSoldKg">ขายแล้ว 0.00 กก.</div>
+        </div>
+        <div class="kpi-box success">
+          <div class="kpi-label">กำไร / ขาดทุนสุทธิ</div>
+          <div class="kpi-val" id="kpiNetProfit">-฿2,400</div>
+          <div class="kpi-sub" id="kpiProfitStatus">อยู่ในช่วงคืนทุน</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">กุ้งพร้อมขายในบ่อ</div>
+          <div class="kpi-val" id="kpiStockLeft">4.50 กก.</div>
+          <div class="kpi-sub" id="kpiPondCount">จำนวน 1 บ่อเลี้ยง</div>
+        </div>
+      </div>
+
+      <!-- Break-even Card -->
+      <div class="card">
+        <div class="card-header">
+          <span>🎯 ความคืบหน้าจุดคุ้มทุน (Break-even)</span>
+          <span id="bePercentText" class="font-bold text-success">0%</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="beProgressBar" style="width: 0%;"></div>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--muted);" id="beHelperText">
+          ต้องมียอดขายอีก <strong>฿2,400</strong> (ประมาณ <strong>7.50 กก.</strong> ที่ราคา 320 บ./กก.) เพื่อคืนทุนทั้งหมด 100%
+        </div>
+      </div>
+
+      <!-- Daily Checklist -->
+      <div class="card">
+        <div class="card-header">
+          <span>✅ เช็คลิสต์ดูแลบ่อประจำวัน</span>
+          <button class="btn btn-sm btn-outline" onclick="resetChecklist()">รีเซ็ตวันนี้</button>
+        </div>
+        <div id="dailyChecklist">
+          <label class="check-item">
+            <input type="checkbox" onchange="saveChecklist()" id="chk1">
+            <span>เช้า: ตรวจเช็คหัวทรายออกซิเจน และดูอาการกุ้งขอบบ่อ</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" onchange="saveChecklist()" id="chk2">
+            <span>เช้า (07:00 น.): ให้อาหารเม็ดมื้อเช้า (สังเกตการกินใน 1-2 ชม.)</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" onchange="saveChecklist()" id="chk3">
+            <span>เย็น (17:30 น.): ให้อาหารเม็ดมื้อเย็น / อาหารเสริม (หอยเชอรี่/ฟักทองต้ม)</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" onchange="saveChecklist()" id="chk4">
+            <span>ทุก 3-5 วัน: ดูดตะกอนขี้กุ้งก้นบ่อ และเติมน้ำที่พักไว้ 20%</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Recent Sales Preview -->
+      <div class="card">
+        <div class="card-header">
+          <span>🧾 รายการขายล่าสุด</span>
+          <button class="btn btn-sm btn-outline" onclick="switchTab('pos')">ไปหน้าขาย POS</button>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>วันที่/เวลา</th>
+                <th>รายการ</th>
+                <th>น้ำหนัก</th>
+                <th class="text-right">ยอดเงิน</th>
+              </tr>
+            </thead>
+            <tbody id="recentSalesBody">
+              <tr><td colspan="4" style="text-align:center; color:var(--muted);">ยังไม่มีรายการขาย</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: POS (ขายหน้าร้าน) ==================== -->
+    <section id="tab-pos" class="tab-section">
+      <div class="card">
+        <div class="card-header">
+          <span>🛒 ขายหน้าร้าน & รับออเดอร์ (POS)</span>
+          <span style="font-size:0.8rem; color:var(--primary);" id="posStockDisplay">สต็อก: 4.50 กก.</span>
+        </div>
+
+        <label>1. เลือกประเภทสินค้า</label>
+        <div class="product-grid" id="productGrid">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="form-group">
+          <label>2. ระบุน้ำหนักตามตาชั่งจริง (กิโลกรัม)</label>
+          <div class="quick-weights">
+            <button type="button" class="weight-chip" onclick="setWeight(0.5)">0.5 กก.</button>
+            <button type="button" class="weight-chip" onclick="setWeight(1.0)">1.0 กก.</button>
+            <button type="button" class="weight-chip" onclick="setWeight(1.5)">1.5 กก.</button>
+            <button type="button" class="weight-chip" onclick="setWeight(2.0)">2.0 กก.</button>
+            <button type="button" class="weight-chip" onclick="setWeight(3.0)">3.0 กก.</button>
+          </div>
+          <input type="number" id="posWeight" step="0.05" min="0.1" value="1.0" oninput="calcPosTotal()" placeholder="เช่น 1.25">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="form-group">
+            <label>3. ตัดสต็อกจากบ่อ</label>
+            <select id="posPondSelect"></select>
+          </div>
+          <div class="form-group">
+            <label>4. ช่องทางชำระเงิน</label>
+            <select id="posPayMethod">
+              <option value="เงินสด">เงินสด</option>
+              <option value="โอนพร้อมเพย์">โอนพร้อมเพย์</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="form-group">
+            <label>ชื่อลูกค้า / จุดส่ง (อ.โพธิ์ชัย)</label>
+            <input type="text" id="posCustomer" placeholder="เช่น ลูกค้าบ้านคำพอุง / หน้าบ้าน">
+          </div>
+          <div class="form-group">
+            <label>รับเงินมา (บาท) - คำนวณเงินทอน</label>
+            <input type="number" id="posCashReceived" oninput="calcPosTotal()" placeholder="ใส่จำนวนเงินที่รับ">
+          </div>
+        </div>
+
+        <!-- Summary Box -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin: 12px 0;">
+          <div class="flex-between">
+            <span>ยอดรวมสุทธิ:</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: var(--accent-dark);" id="posTotalDisplay">฿320.00</span>
+          </div>
+          <div class="flex-between mt-2" style="font-size: 0.9rem; color: var(--muted);">
+            <span>เงินทอน:</span>
+            <span class="font-bold text-success" id="posChangeDisplay">฿0.00</span>
+          </div>
+        </div>
+
+        <button class="btn btn-accent btn-block" style="padding: 14px; font-size: 1.05rem;" onclick="processSale()">
+          ✅ บันทึกการขาย & ออกใบเสร็จ
+        </button>
+      </div>
+
+      <!-- Sales History -->
+      <div class="card">
+        <div class="card-header">
+          <span>📋 ประวัติการขายทั้งหมด</span>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>วันที่</th>
+                <th>สินค้า / ลูกค้า</th>
+                <th>น้ำหนัก</th>
+                <th class="text-right">ยอดเงิน</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="allSalesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PONDS (บ่อเลี้ยง) ==================== -->
+    <section id="tab-ponds" class="tab-section">
+      <div class="card">
+        <div class="card-header">
+          <span>🌊 จัดการบ่อเลี้ยงกุ้งก้ามกราม</span>
+          <button class="btn btn-sm btn-primary" onclick="toggleAddPondForm()">+ เพิ่มบ่อใหม่</button>
+        </div>
+
+        <!-- Add Pond Form -->
+        <div id="addPondForm" style="display:none; background:#f8fafc; padding:14px; border-radius:12px; margin-bottom:14px; border:1px solid var(--border);">
+          <div class="form-group">
+            <label>ชื่อบ่อ / ขนาดบ่อ</label>
+            <input type="text" id="newPondName" placeholder="เช่น บ่อที่ 2 (บ่ออิฐบล็อก 2x3 ม.)">
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label>วันที่ปล่อยลูกกุ้ง</label>
+              <input type="date" id="newPondDate">
+            </div>
+            <div class="form-group">
+              <label>จำนวนที่ปล่อย (ตัว)</label>
+              <input type="number" id="newPondCount" value="120">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>น้ำหนักกุ้งพร้อมขายในบ่อ (กก.)</label>
+            <input type="number" step="0.1" id="newPondStockKg" value="4.5">
+          </div>
+          <div class="flex-between">
+            <button class="btn btn-outline" onclick="toggleAddPondForm()">ยกเลิก</button>
+            <button class="btn btn-primary" onclick="addPond()">บันทึกบ่อเลี้ยง</button>
+          </div>
+        </div>
+
+        <div id="pondListContainer"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: EXPENSES (รายจ่าย & ทุน) ==================== -->
+    <section id="tab-expenses" class="tab-section">
+      <div class="card">
+        <div class="card-header">
+          <span>💸 บันทึกเงินลงทุน & ค่าใช้จ่ายฟาร์ม</span>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>หมวดหมู่รายจ่าย</label>
+            <select id="expCategory">
+              <option value="CAPEX">เงินลงทุนตั้งต้น (บ่อ/ปั๊มลม/อุปกรณ์)</option>
+              <option value="OPEX">ต้นทุนหมุนเวียน (ลูกกุ้ง/อาหาร/ค่าไฟ)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>จำนวนเงิน (บาท)</label>
+            <input type="number" id="expAmount" placeholder="เช่น 150">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>รายละเอียดรายการ</label>
+          <input type="text" id="expNote" placeholder="เช่น ค่าอาหารเม็ดกุ้ง 3 กก. / ค่าแร่ธาตุ">
+        </div>
+        <button class="btn btn-primary btn-block" onclick="addExpense()">+ เพิ่มรายการรายจ่าย</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span>📑 รายการต้นทุนและรายจ่ายทั้งหมด</span>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>วันที่</th>
+                <th>ประเภท</th>
+                <th>รายการ</th>
+                <th class="text-right">จำนวนเงิน</th>
+                <th>ลบ</th>
+              </tr>
+            </thead>
+            <tbody id="expenseTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SETTINGS & BACKUP ==================== -->
+    <section id="tab-settings" class="tab-section">
+      <div class="card">
+        <div class="card-header">
+          <span>⚙️ ตั้งค่าราคาขายหน้าร้าน</span>
+        </div>
+        <div id="priceSettingsList"></div>
+        <button class="btn btn-primary btn-block mt-2" onclick="savePrices()">บันทึกการแก้ไขราคา</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span>💾 สำรองข้อมูล & ส่งออกรายงานบัญชี</span>
+        </div>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">
+          ข้อมูลทั้งหมดถูกบันทึกอัตโนมัติในเครื่องนี้ สามารถส่งออกเป็นไฟล์ Excel (CSV) หรือไฟล์สำรองข้อมูลเพื่อนำไปเปิดในเครื่องอื่นได้ครับ
+        </p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="btn btn-primary" onclick="exportCSV()">📊 ส่งออกรายงานบัญชีเป็นไฟล์ Excel (CSV)</button>
+          <button class="btn btn-outline" onclick="exportJSON()">📥 ดาวน์โหลดไฟล์สำรองข้อมูล (JSON)</button>
+          <label class="btn btn-outline" style="margin:0; cursor:pointer;">
+            📤 นำเข้าไฟล์สำรองข้อมูล (Restore JSON)
+            <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
+          </label>
+          <button class="btn btn-danger mt-2" onclick="resetToDefaultPlan()">🔄 รีเซ็ตข้อมูลกลับเป็นแผนเริ่มต้นงบ 2,400 บาท</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Receipt Modal -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="receipt-box">
+      <div class="receipt-paper" id="receiptContent">
+        <!-- Populated by JS -->
+      </div>
+      <div class="flex-between mt-3">
+        <button class="btn btn-outline" style="flex:1;" onclick="closeReceipt()">ปิดหน้าต่าง</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="window.print()">🖨️ พิมพ์ใบเสร็จ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('dashboard')" id="nav-dashboard">
+      <span class="nav-icon">📊</span>
+      <span>ภาพรวม</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('pos')" id="nav-pos">
+      <span class="nav-icon">🛒</span>
+      <span>ขายหน้าร้าน</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('ponds')" id="nav-ponds">
+      <span class="nav-icon">🦐</span>
+      <span>บ่อเลี้ยง</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('expenses')" id="nav-expenses">
+      <span class="nav-icon">💸</span>
+      <span>รายจ่าย/ทุน</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('settings')" id="nav-settings">
+      <span class="nav-icon">⚙️</span>
+      <span>ตั้งค่า</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'kpu_smartfarm_data_v1';
+
+    // Default Initial Data (แผนประหยัดเริ่มต้น 2,400 บาท บ้านคำพอุง)
+    function getDefaultData() {
+      const today = new Date().toISOString().split('T')[0];
+      return {
+        products: [
+          { id: 'p1', name: 'กุ้งก้ามกรามเป็น (สดจากบ่อ)', price: 320, unit: 'กก.' },
+          { id: 'p2', name: 'กุ้งน็อกน้ำแข็งสด', price: 280, unit: 'กก.' },
+          { id: 'p3', name: 'ชุดกุ้งเผา + น้ำจิ้มซีฟู้ด', price: 380, unit: 'กก.' }
+        ],
+        ponds: [
+          {
+            id: 'pond1',
+            name: 'บ่อที่ 1 (อิฐบล็อกปูผ้ายาง 2×3 ม.)',
+            startDate: today,
+            initialCount: 120,
+            stockKg: 4.5,
+            targetDays: 120
+          }
+        ],
+        expenses: [
+          { id: 'e1', date: today, category: 'CAPEX', note: 'อิฐบล็อก + ผ้ายางปูบ่อ LDPE (2×3 ม.)', amount: 900 },
+          { id: 'e2', date: today, category: 'CAPEX', note: 'ปั๊มลม 18W-25W + สายยาง + หัวทราย', amount: 550 },
+          { id: 'e3', date: today, category: 'OPEX', note: 'ลูกกุ้งก้ามกราม 120 ตัว', amount: 200 },
+          { id: 'e4', date: today, category: 'OPEX', note: 'อาหารเม็ด (แบ่งซื้อ) + แร่ธาตุ', amount: 500 },
+          { id: 'e5', date: today, category: 'OPEX', note: 'สำรองค่าไฟปั๊มลมตลอดรอบ 4 เดือน', amount: 250 }
+        ],
+        sales: [],
+        checklist: { chk1: false, chk2: false, chk3: false, chk4: false }
+      };
+    }
+
+    let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || getDefaultData();
+    let selectedProductId = appData.products[0].id;
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      renderAll();
+    }
+
+    // Navigation
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.getElementById('nav-' + tabName).classList.add('active');
+    }
+
+    // Format Currency
+    function fmtMoney(num) {
+      return '฿' + Number(num).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    // Render Everything
+    function renderAll() {
+      renderDashboard();
+      renderPOS();
+      renderPonds();
+      renderExpenses();
+      renderSettings();
+      loadChecklist();
+    }
+
+    // 1. Dashboard
+    function renderDashboard() {
+      const capex = appData.expenses.filter(e => e.category === 'CAPEX').reduce((sum, e) => sum + Number(e.amount), 0);
+      const opex = appData.expenses.filter(e => e.category === 'OPEX').reduce((sum, e) => sum + Number(e.amount), 0);
+      const totalCost = capex + opex;
+
+      const totalSales = appData.sales.reduce((sum, s) => sum + Number(s.total), 0);
+      const totalSoldKg = appData.sales.reduce((sum, s) => sum + Number(s.weight), 0);
+      const netProfit = totalSales - totalCost;
+
+      const totalStockKg = appData.ponds.reduce((sum, p) => sum + Number(p.stockKg), 0);
+
+      document.getElementById('headerStockBadge').textContent = `คงเหลือ ${totalStockKg.toFixed(2)} กก.`;
+      document.getElementById('kpiTotalCost').textContent = fmtMoney(totalCost);
+      document.getElementById('kpiCostSplit').textContent = `ทุน ${capex.toLocaleString()} | หมุนเวียน ${opex.toLocaleString()}`;
+      document.getElementById('kpiTotalSales').textContent = fmtMoney(totalSales);
+      document.getElementById('kpiSoldKg').textContent = `ขายแล้ว ${totalSoldKg.toFixed(2)} กก.`;
+
+      const profitEl = document.getElementById('kpiNetProfit');
+      profitEl.textContent = (netProfit >= 0 ? '+' : '') + fmtMoney(netProfit);
+      profitEl.style.color = netProfit >= 0 ? 'var(--success)' : 'var(--danger)';
+      document.getElementById('kpiProfitStatus').textContent = netProfit >= 0 ? 'คืนทุนแล้ว (กำไรสุทธิ)' : 'อยู่ในช่วงคืนทุน';
+
+      document.getElementById('kpiStockLeft').textContent = `${totalStockKg.toFixed(2)} กก.`;
+      document.getElementById('kpiPondCount').textContent = `จำนวน ${appData.ponds.length} บ่อเลี้ยง`;
+
+      // Break-even Progress
+      const pct = totalCost > 0 ? Math.min(100, Math.round((totalSales / totalCost) * 100)) : 100;
+      document.getElementById('bePercentText').textContent = `${pct}%`;
+      document.getElementById('beProgressBar').style.width = `${pct}%`;
+
+      const remainingCost = Math.max(0, totalCost - totalSales);
+      const avgPrice = appData.products[0]?.price || 320;
+      const neededKg = (remainingCost / avgPrice).toFixed(2);
+      if (remainingCost > 0) {
+        document.getElementById('beHelperText').innerHTML = `ต้องมียอดขายอีก <strong>${fmtMoney(remainingCost)}</strong> (ประมาณ <strong>${neededKg} กก.</strong> ที่ราคา ${avgPrice} บ./กก.) เพื่อคืนทุนทั้งหมด 100%`;
+      } else {
+        document.getElementById('beHelperText').innerHTML = `🎉 <strong>ยินดีด้วย! คืนทุนครบ 100% แล้ว</strong> ยอดขายต่อจากนี้คือกำไรสุทธิของฟาร์มครับ`;
+      }
+
+      // Recent Sales
+      const tbody = document.getElementById('recentSalesBody');
+      if (appData.sales.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">ยังไม่มีรายการขาย</td></tr>`;
+      } else {
+        tbody.innerHTML = appData.sales.slice(0, 5).map(s => `
+          <tr>
+            <td>${s.dateStr}</td>
+            <td>${s.productName}</td>
+            <td>${Number(s.weight).toFixed(2)} กก.</td>
+            <td class="text-right font-bold text-success">${fmtMoney(s.total)}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // Checklist
+    function loadChecklist() {
+      ['chk1', 'chk2', 'chk3', 'chk4'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.checked = !!appData.checklist[id];
+          el.parentElement.classList.toggle('done', el.checked);
+        }
+      });
+    }
+
+    function saveChecklist() {
+      ['chk1', 'chk2', 'chk3', 'chk4'].forEach(id => {
+        const el = document.getElementById(id);
+        appData.checklist[id] = el.checked;
+        el.parentElement.classList.toggle('done', el.checked);
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    function resetChecklist() {
+      appData.checklist = { chk1: false, chk2: false, chk3: false, chk4: false };
+      saveData();
+    }
+
+    // 2. POS
+    function renderPOS() {
+      const totalStockKg = appData.ponds.reduce((sum, p) => sum + Number(p.stockKg), 0);
+      document.getElementById('posStockDisplay').textContent = `สต็อกรวม: ${totalStockKg.toFixed(2)} กก.`;
+
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = appData.products.map(p => `
+        <div class="prod-card ${p.id === selectedProductId ? 'selected' : ''}" onclick="selectProduct('${p.id}')">
+          <div class="prod-name">${p.name}</div>
+          <div class="prod-price">${fmtMoney(p.price)} / ${p.unit}</div>
+        </div>
+      `).join('');
+
+      const pondSelect = document.getElementById('posPondSelect');
+      pondSelect.innerHTML = appData.ponds.map(p => `
+        <option value="${p.id}">${p.name} (เหลือ ${Number(p.stockKg).toFixed(2)} กก.)</option>
+      `).join('');
+
+      calcPosTotal();
+
+      // All Sales Table
+      const allBody = document.getElementById('allSalesBody');
+      if (appData.sales.length === 0) {
+        allBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">ยังไม่มีประวัติการขาย</td></tr>`;
+      } else {
+        allBody.innerHTML = appData.sales.map((s, idx) => `
+          <tr>
+            <td>${s.dateStr}</td>
+            <td>
+              <div class="font-bold">${s.productName}</div>
+              <div style="font-size:0.75rem; color:var(--muted);">${s.customer || 'ลูกค้าทั่วไป'} (${s.payMethod})</div>
+            </td>
+            <td>${Number(s.weight).toFixed(2)} กก.</td>
+            <td class="text-right font-bold text-success">${fmtMoney(s.total)}</td>
+            <td>
+              <button class="btn btn-sm btn-outline" onclick="viewReceipt(${idx})">บิล</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteSale(${idx})">ลบ</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function selectProduct(id) {
+      selectedProductId = id;
+      renderPOS();
+    }
+
+    function setWeight(w) {
+      document.getElementById('posWeight').value = w;
+      calcPosTotal();
+    }
+
+    function calcPosTotal() {
+      const prod = appData.products.find(p => p.id === selectedProductId) || appData.products[0];
+      const weight = parseFloat(document.getElementById('posWeight').value) || 0;
+      const total = prod.price * weight;
+      document.getElementById('posTotalDisplay').textContent = fmtMoney(total);
+
+      const cash = parseFloat(document.getElementById('posCashReceived').value) || 0;
+      const change = cash > total ? cash - total : 0;
+      document.getElementById('posChangeDisplay').textContent = fmtMoney(change);
+    }
+
+    function processSale() {
+      const prod = appData.products.find(p => p.id === selectedProductId) || appData.products[0];
+      const weight = parseFloat(document.getElementById('posWeight').value);
+      if (!weight || weight <= 0) {
+        alert('กรุณาระบุน้ำหนักกุ้งให้ถูกต้องครับ');
+        return;
+      }
+
+      const pondId = document.getElementById('posPondSelect').value;
+      const pond = appData.ponds.find(p => p.id === pondId);
+      if (pond) {
+        pond.stockKg = Math.max(0, Number(pond.stockKg) - weight);
+      }
+
+      const total = Math.round(prod.price * weight * 100) / 100;
+      const cash = parseFloat(document.getElementById('posCashReceived').value) || total;
+      const change = cash > total ? cash - total : 0;
+      const customer = document.getElementById('posCustomer').value.trim() || 'ลูกค้าหน้าร้าน';
+      const payMethod = document.getElementById('posPayMethod').value;
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: '2-digit' }) + ' ' +
+                      now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+
+      const saleRecord = {
+        id: 'INV-' + Date.now().toString().slice(-6),
+        dateStr,
+        productName: prod.name,
+        unitPrice: prod.price,
+        weight,
+        total,
+        cash,
+        change,
+        customer,
+        payMethod,
+        pondId
+      };
+
+      appData.sales.unshift(saleRecord);
+      document.getElementById('posCashReceived').value = '';
+      document.getElementById('posCustomer').value = '';
+      saveData();
+      showReceiptModal(saleRecord);
+    }
+
+    function deleteSale(idx) {
+      if (!confirm('ต้องการลบรายการขายนี้ใช่หรือไม่? (น้ำหนักกุ้งจะถูกคืนกลับเข้าบ่อ)')) return;
+      const sale = appData.sales[idx];
+      const pond = appData.ponds.find(p => p.id === sale.pondId);
+      if (pond) {
+        pond.stockKg = Number(pond.stockKg) + Number(sale.weight);
+      }
+      appData.sales.splice(idx, 1);
+      saveData();
+    }
+
+    function viewReceipt(idx) {
+      showReceiptModal(appData.sales[idx]);
+    }
+
+    function showReceiptModal(sale) {
+      const html = `
+        <div style="text-align:center; border-bottom:1px dashed #94a3b8; padding-bottom:10px; margin-bottom:10px;">
+          <div style="font-weight:700; font-size:1.05rem;">🦐 KPU SmartFarm</div>
+          <div style="font-size:0.78rem; color:#475569;">ฟาร์มกุ้งก้ามกราม บ้านคำพอุง อ.โพธิ์ชัย จ.ร้อยเอ็ด</div>
+          <div style="font-size:0.75rem; color:#64748b; margin-top:4px;">เลขที่บิล: ${sale.id} | ${sale.dateStr}</div>
+        </div>
+        <div class="receipt-line"><span>ลูกค้า:</span><span class="font-bold">${sale.customer}</span></div>
+        <div class="receipt-line"><span>ชำระโดย:</span><span>${sale.payMethod}</span></div>
+        <div style="border-top:1px dashed #cbd5e1; margin:8px 0;"></div>
+        <div class="font-bold">${sale.productName}</div>
+        <div class="receipt-line" style="color:#475569;">
+          <span>${Number(sale.weight).toFixed(2)} กก. × ${fmtMoney(sale.unitPrice)}</span>
+          <span class="font-bold" style="color:#0f172a;">${fmtMoney(sale.total)}</span>
+        </div>
+        <div style="border-top:1px dashed #cbd5e1; margin:8px 0;"></div>
+        <div class="receipt-line" style="font-size:1.05rem;">
+          <span class="font-bold">ยอดรวมสุทธิ</span>
+          <span class="font-bold text-success">${fmtMoney(sale.total)}</span>
+        </div>
+        <div class="receipt-line" style="font-size:0.82rem; color:#64748b;">
+          <span>รับเงิน: ${fmtMoney(sale.cash)}</span>
+          <span>เงินทอน: ${fmtMoney(sale.change)}</span>
+        </div>
+        <div style="text-align:center; font-size:0.78rem; color:#64748b; margin-top:12px;">
+          ขอบคุณที่อุดหนุนกุ้งสดจากฟาร์มบ้านคำพอุงครับ 🙏
+        </div>
+      `;
+      document.getElementById('receiptContent').innerHTML = html;
+      document.getElementById('receiptModal').classList.add('show');
+    }
+
+    function closeReceipt() {
+      document.getElementById('receiptModal').classList.remove('show');
+    }
+
+    // 3. Ponds
+    function toggleAddPondForm() {
+      const form = document.getElementById('addPondForm');
+      form.style.display = form.style.display === 'none' ? 'block' : 'none';
+      document.getElementById('newPondDate').value = new Date().toISOString().split('T')[0];
+    }
+
+    function addPond() {
+      const name = document.getElementById('newPondName').value.trim();
+      const startDate = document.getElementById('newPondDate').value;
+      const initialCount = parseInt(document.getElementById('newPondCount').value) || 100;
+      const stockKg = parseFloat(document.getElementById('newPondStockKg').value) || 0;
+
+      if (!name) {
+        alert('กรุณาใส่ชื่อบ่อเลี้ยงครับ');
+        return;
+      }
+
+      appData.ponds.push({
+        id: 'pond-' + Date.now(),
+        name,
+        startDate: startDate || new Date().toISOString().split('T')[0],
+        initialCount,
+        stockKg,
+        targetDays: 120
+      });
+
+      document.getElementById('newPondName').value = '';
+      toggleAddPondForm();
+      saveData();
+    }
+
+    function updatePondStock(id) {
+      const pond = appData.ponds.find(p => p.id === id);
+      if (!pond) return;
+      const val = prompt(`แก้ไขน้ำหนักกุ้งพร้อมขายใน "${pond.name}" (กิโลกรัม):`, pond.stockKg);
+      if (val !== null && !isNaN(parseFloat(val))) {
+        pond.stockKg = Math.max(0, parseFloat(val));
+        saveData();
+      }
+    }
+
+    function deletePond(id) {
+      if (appData.ponds.length <= 1) {
+        alert('ต้องมีบ่อเลี้ยงอย่างน้อย 1 บ่อในระบบครับ');
+        return;
+      }
+      if (confirm('ต้องการลบบ่อเลี้ยงนี้ใช่หรือไม่?')) {
+        appData.ponds = appData.ponds.filter(p => p.id !== id);
+        saveData();
+      }
+    }
+
+    function renderPonds() {
+      const container = document.getElementById('pondListContainer');
+      const now = new Date();
+
+      container.innerHTML = appData.ponds.map(p => {
+        const start = new Date(p.startDate);
+        const diffDays = Math.max(0, Math.floor((now - start) / (1000 * 60 * 60 * 24)));
+        const remainDays = Math.max(0, p.targetDays - diffDays);
+        const pct = Math.min(100, Math.round((diffDays / p.targetDays) * 100));
+
+        return `
+          <div style="border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:12px; background:#f8fafc;">
+            <div class="flex-between">
+              <div class="font-bold" style="color:var(--primary-dark);">${p.name}</div>
+              <span style="background:var(--primary-light); color:var(--primary-dark); padding:2px 8px; border-radius:12px; font-size:0.78rem; font-weight:600;">
+                อายุเลี้ยง ${diffDays} วัน
+              </span>
+            </div>
+            <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;">
+              วันที่ปล่อย: ${p.startDate} | จำนวน: ${p.initialCount} ตัว | เป้าหมายจับ: ${p.targetDays} วัน (เหลือ ${remainDays} วัน)
+            </div>
+            <div class="progress-wrap" style="height:10px;">
+              <div class="progress-bar" style="width:${pct}%;"></div>
+            </div>
+            <div class="flex-between mt-2">
+              <div>สต็อกพร้อมขาย: <strong style="color:var(--accent-dark); font-size:1.05rem;">${Number(p.stockKg).toFixed(2)} กก.</strong></div>
+              <div>
+                <button class="btn btn-sm btn-outline" onclick="updatePondStock('${p.id}')">ปรับน้ำหนัก</button>
+                <button class="btn btn-sm btn-danger" onclick="deletePond('${p.id}')">ลบ</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 4. Expenses
+    function addExpense() {
+      const category = document.getElementById('expCategory').value;
+      const amount = parseFloat(document.getElementById('expAmount').value);
+      const note = document.getElementById('expNote').value.trim();
+
+      if (!amount || amount <= 0 || !note) {
+        alert('กรุณากรอกรายละเอียดและจำนวนเงินให้ครบถ้วนครับ');
+        return;
+      }
+
+      const today = new Date().toISOString().split('T')[0];
+      appData.expenses.unshift({
+        id: 'exp-' + Date.now(),
+        date: today,
+        category,
+        note,
+        amount
+      });
+
+      document.getElementById('expAmount').value = '';
+      document.getElementById('expNote').value = '';
+      saveData();
+    }
+
+    function deleteExpense(idx) {
+      if (confirm('ต้องการลบรายการรายจ่ายนี้ใช่หรือไม่?')) {
+        appData.expenses.splice(idx, 1);
+        saveData();
+      }
+    }
+
+    function renderExpenses() {
+      const tbody = document.getElementById('expenseTableBody');
+      tbody.innerHTML = appData.expenses.map((e, idx) => `
+        <tr>
+          <td>${e.date}</td>
+          <td>
+            <span style="font-size:0.75rem; padding:2px 6px; border-radius:6px; background:${e.category === 'CAPEX' ? '#e0f2fe' : '#fef3c7'}; color:${e.category === 'CAPEX' ? '#0369a1' : '#b45309'};">
+              ${e.category === 'CAPEX' ? 'เงินลงทุน' : 'หมุนเวียน'}
+            </span>
+          </td>
+          <td>${e.note}</td>
+          <td class="text-right font-bold">${fmtMoney(e.amount)}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="deleteExpense(${idx})">ลบ</button></td>
+        </tr>
+      `).join('');
+    }
+
+    // 5. Settings & Backup
+    function renderSettings() {
+      const list = document.getElementById('priceSettingsList');
+      list.innerHTML = appData.products.map((p, idx) => `
+        <div class="form-group">
+          <label>${p.name} (บาท/${p.unit})</label>
+          <input type="number" id="priceInput-${idx}" value="${p.price}">
+        </div>
+      `).join('');
+    }
+
+    function savePrices() {
+      appData.products.forEach((p, idx) => {
+        const val = parseFloat(document.getElementById(`priceInput-${idx}`).value);
+        if (val > 0) p.price = val;
+      });
+      saveData();
+      alert('บันทึกราคาขายเรียบร้อยแล้วครับ');
+    }
+
+    function exportCSV() {
+      let csv = '\uFEFFประเภท,วันที่,รายการ,น้ำหนัก(กก.),จำนวนเงิน(บาท)\n';
+      appData.expenses.forEach(e => {
+        csv += `รายจ่าย (${e.category}),${e.date},"${e.note}",-,${e.amount}\n`;
+      });
+      appData.sales.forEach(s => {
+        csv += `รายรับ (ขายหน้าร้าน),${s.dateStr},"${s.productName} - ${s.customer}",${s.weight},${s.total}\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `KPU_SmartFarm_Report_${new Date().toISOString().slice(0,10)}.csv`;
+      link.click();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `KPU_SmartFarm_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      link.click();
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.products && parsed.ponds && parsed.expenses) {
+            appData = parsed;
+            saveData();
+            alert('กู้คืนข้อมูลสำเร็จเรียบร้อยครับ!');
+          } else {
+            alert('รูปแบบไฟล์ไม่ถูกต้องครับ');
+          }
+        } catch (err) {
+          alert('ไม่สามารถอ่านไฟล์สำรองข้อมูลได้ครับ');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToDefaultPlan() {
+      if (confirm('ต้องการล้างข้อมูลทั้งหมดและกลับไปใช้ค่าเริ่มต้นแผนลงทุน 2,400 บาทใช่หรือไม่?')) {
+        appData = getDefaultData();
+        saveData();
+        alert('รีเซ็ตข้อมูลเรียบร้อยแล้วครับ');
+      }
+    }
+
+    // Initialize
+    renderAll();
+  </script>
+</body>
+</html>
